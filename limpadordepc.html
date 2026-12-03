@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Limpador de PC</title>
+<style>
+  :root {
+    --fundo: #0f1419;
+    --cartao: #171d26;
+    --cartao-on: #14251b;
+    --borda: #232b36;
+    --borda-on: #22c55e;
+    --texto: #e6edf3;
+    --suave: #94a3b8;
+    --acento: #22c55e;
+    --aviso: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 28px 20px 48px;
+  }
+  .envolvente { max-width: 1080px; margin: 0 auto; }
+  header h1 {
+    margin: 0;
+    font-size: 30px;
+    letter-spacing: -0.5px;
+  }
+  header p { margin: 6px 0 0; color: var(--suave); max-width: 70ch; }
+  .nota {
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #3a2f12;
+    border-left: 3px solid var(--aviso);
+    border-radius: 10px;
+    background: #1c1710;
+    color: #e8d7a8;
+    font-size: 13.5px;
+  }
+  .nota strong { color: var(--aviso); }
+  .barra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 26px 0 14px;
+    align-items: center;
+  }
+  button {
+    font: inherit;
+    font-size: 14px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    border: 1px solid var(--borda);
+    background: #1d2531;
+    color: var(--texto);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #26303d; border-color: #33404f; }
+  button.principal {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: #05230f;
+    font-weight: 600;
+  }
+  button.principal:hover { background: #2fd46b; }
+  .contador { margin-left: auto; color: var(--suave); font-size: 13.5px; }
+
+  .grelha {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .cartao {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .cartao:hover { border-color: #33404f; }
+  .cartao.on { border-color: var(--borda-on); background: var(--cartao-on); }
+  .cartao input { margin: 3px 0 0; width: 17px; height: 17px; accent-color: var(--acento); flex: none; }
+  .cartao .texto { min-width: 0; }
+  .cartao .nome { font-weight: 600; display: block; }
+  .cartao .detalhe {
+    display: block;
+    color: var(--suave);
+    font-size: 12.5px;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    margin-top: 3px;
+    word-break: break-all;
+  }
+  .etiqueta {
+    display: inline-block;
+    margin-top: 7px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 1px 7px;
+    border-radius: 20px;
+    border: 1px solid #3d3320;
+    color: var(--aviso);
+  }
+
+  h2 { font-size: 17px; margin: 34px 0 10px; }
+  h2 span { color: var(--suave); font-weight: 400; font-size: 13.5px; }
+  pre {
+    margin: 0;
+    padding: 16px;
+    background: #0b0f14;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    overflow: auto;
+    max-height: 460px;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #cfe3f5;
+    tab-size: 2;
+  }
+  .acoes { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+  footer {
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px solid var(--borda);
+    color: var(--suave);
+    font-size: 13px;
+  }
+  code { font-family: "Cascadia Mono", Consolas, monospace; color: #cfe3f5; }
+</style>
+</head>
+<body>
+<div class="envolvente">
+  <header>
+    <h1>Limpador de PC</h1>
+    <p>Escolhe o que queres limpar. Esta página gera o script PowerShell que faz a limpeza —
+       os browsers não têm permissão para apagar ficheiros do sistema.</p>
+  </header>
+
+  <div class="nota">
+    <strong>Importante:</strong> o browser não apaga nada. Usa o <code>LimpadorPC.exe</code> para
+    limpar com um clique, ou guarda o script abaixo e executa-o com PowerShell.
+    Fecha os navegadores antes de limpar caches de browser.
+  </div>
+
+  <div class="barra">
+    <button type="button" data-acao="recomendados">Recomendados</button>
+    <button type="button" data-acao="tudo">Selecionar tudo</button>
+    <button type="button" data-acao="nada">Limpar seleção</button>
+    <span class="contador" id="contador"></span>
+  </div>
+
+  <div class="grelha" id="grelha"></div>
+
+  <h2>Script gerado <span id="resumo"></span></h2>
+  <pre id="script"></pre>
+  <div class="acoes">
+    <button type="button" class="principal" id="btn-copiar">Copiar script</button>
+    <button type="button" id="btn-baixar">Descarregar .ps1</button>
+  </div>
+
+  <footer>
+    Executar: abre o PowerShell na pasta do ficheiro e corre
+    <code>powershell -ExecutionPolicy Bypass -File .\limpar-pc.ps1</code>.
+    Se o ficheiro vier da internet, desbloqueia-o primeiro com
+    <code>Unblock-File .\limpar-pc.ps1</code>.
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Cada categoria: id, nome, detalhe, admin (precisa de administrador),
+  // rec (selecionada por predefinição) e o bloco PowerShell correspondente.
+  var CATEGORIAS = [
+    {
+      id: 'temp-user',
+      nome: 'Ficheiros temporários do utilizador',
+      detalhe: '%LOCALAPPDATA%\\Temp',
+      admin: false, rec: true,
+      ps: ['Limpar-Pasta "$env:LOCALAPPDATA\\Temp"']
+    },
+    {
+      id: 'temp-win',
+      nome: 'Ficheiros temporários do Windows',
+      detalhe: '%WINDIR%\\Temp',
+      admin: true, rec: true,
+      ps: ['Limpar-Pasta "$env:WINDIR\\Temp"']
+    },
+    {
+      id: 'inetcache',
+      nome: 'Cache de internet (INetCache)',
+      detalhe: '%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache',
+      admin: false, rec: true,
+      ps: ['Limpar-Pasta "$env:LOCALAPPDATA\\Microsoft\\Windows\\INetCache"']
+    },
+    {
+      id: 'browsers',
+      nome: 'Cache dos navegadores',
+      detalhe: 'Edge, Chrome, Brave, Opera (todas as contas)',
+      admin: false, rec: true,
+      ps: [
+        '$perfis = @(',
+        '    "$env:LOCALAPPDATA\\Microsoft\\Edge\\User Data",',
+        '    "$env:LOCALAPPDATA\\Google\\Chrome\\User Data",',
+        '    "$env:LOCALAPPDATA\\BraveSoftware\\Brave-Browser\\User Data"',
+        ')',
+        '$caches = @()',
+        'foreach ($perfil in $perfis) {',
+        '    Get-ChildItem -LiteralPath $perfil -Directory -ErrorAction SilentlyContinue | ForEach-Object {',
+        '        foreach ($sub in @(\'Cache\', \'Code Cache\', \'GPUCache\')) {',
+        '            $caches += Join-Path $_.FullName $sub',
+        '        }',
+        '    }',
+        '}',
+        'foreach ($sub in @(\'Cache\', \'Code Cache\', \'GPUCache\')) {',
+        '    $caches += Join-Path "$env:LOCALAPPDATA\\Opera Software\\Opera Stable" $sub',
+        '}',
+        'foreach ($pasta in $caches) { Limpar-Pasta $pasta }'
+      ]
+    },
+    {
+      id: 'wer',
+      nome: 'Relatórios de falhas (WER)',
+      detalhe: 'CrashDumps + Windows Error Reporting',
+      admin: true, rec: true,
+      ps: [
+        'Limpar-Pasta "$env:LOCALAPPDATA\\CrashDumps"',
+        'Limpar-Pasta "$env:ProgramData\\Microsoft\\Windows\\WER\\ReportQueue"',
+        'Limpar-Pasta "$env:ProgramData\\Microsoft\\Windows\\WER\\ReportArchive"'
+      ]
+    },
+    {
+      id: 'wupdate',
+      nome: 'Cache do Windows Update',
+      detalhe: '%WINDIR%\\SoftwareDistribution\\Download',
+      admin: true, rec: false,
+      ps: ['Limpar-Pasta "$env:WINDIR\\SoftwareDistribution\\Download"']
+    },
+    {
+      id: 'prefetch',
+      nome: 'Prefetch',
+      detalhe: '%WINDIR%\\Prefetch (o arranque pode ficar mais lento na 1.ª vez)',
+      admin: true, rec: false,
+      ps: ['Limpar-Pasta "$env:WINDIR\\Prefetch"']
+    },
+    {
+      id: 'logs',
+      nome: 'Registos do sistema (CBS / DISM)',
+      detalhe: '%WINDIR%\\Logs\\CBS e \\DISM',
+      admin: true, rec: false,
+      ps: [
+        'Limpar-Pasta "$env:WINDIR\\Logs\\CBS"',
+        'Limpar-Pasta "$env:WINDIR\\Logs\\DISM"'
+      ]
+    },
+    {
+      id: 'lixeira',
+      nome: 'Reciclagem',
+      detalhe: 'Esvazia a lixeira de todos os discos',
+      admin: false, rec: true,
+      ps: ['Clear-RecycleBin -Force -ErrorAction SilentlyContinue']
+    },
+    {
+      id: 'dns',
+      nome: 'Cache DNS',
+      detalhe: 'ipconfig /flushdns',
+      admin: false, rec: true,
+      ps: ['ipconfig /flushdns | Out-Null', 'Write-Host "  Cache DNS limpa."']
+    }
+  ];
+
+  var escrito = {};
+
+  function cabecalho() {
+    var agora = new Date();
+    var dois = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var data = agora.getFullYear() + '-' + dois(agora.getMonth() + 1) + '-' + dois(agora.getDate()) +
+               ' ' + dois(agora.getHours()) + ':' + dois(agora.getMinutes());
+    return [
+      '# ============================================================',
+      '#  Limpador de PC — script gerado pela versao HTML',
+      '#  Gerado em ' + data,
+      '#',
+      '#  Executar: powershell -ExecutionPolicy Bypass -File .\\limpar-pc.ps1',
+      '#  Para limpar tudo sem perguntar: acrescenta  -Force',
+      '# ============================================================',
+      '',
+      '$ErrorActionPreference = \'SilentlyContinue\'',
+      '',
+      '$script:liberado = 0',
+      '$script:apagados = 0',
+      '',
+      'function Limpar-Pasta {',
+      '    param([string] $Caminho)',
+      '    if (-not (Test-Path -LiteralPath $Caminho)) { return }',
+      '    Get-ChildItem -LiteralPath $Caminho -Force -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {',
+      '        $tamanho = $_.Length',
+      '        try {',
+      '            [IO.File]::SetAttributes($_.FullName, [IO.FileAttributes]::Normal)',
+      '            [IO.File]::Delete($_.FullName)',
+      '            $script:liberado += $tamanho',
+      '            $script:apagados++',
+      '        } catch { }',
+      '    }',
+      '    Get-ChildItem -LiteralPath $Caminho -Force -Recurse -Directory -ErrorAction SilentlyContinue |',
+      '        Sort-Object { $_.FullName.Length } -Descending | ForEach-Object {',
+      '            if (-not (Get-ChildItem -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue)) {',
+      '                Remove-Item -LiteralPath $_.FullName -Force -Recurse -ErrorAction SilentlyContinue',
+      '            }',
+      '        }',
+      '}',
+      ''
+    ];
+  }
+
+  function confirmacao(activas) {
+    var linhas = [
+      '$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).',
+      '    IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)',
+      '',
+      'Write-Host ""',
+      'Write-Host "Limpador de PC" -ForegroundColor Cyan',
+      'Write-Host "Vai limpar:" -ForegroundColor Gray',
+      '$alvos = @('
+    ];
+    activas.forEach(function (c, i) {
+      linhas.push("    '" + c.nome.replace(/'/g, "''") + "'" + (i < activas.length - 1 ? ',' : ''));
+    });
+    linhas.push(
+      ')',
+      'foreach ($a in $alvos) { Write-Host "  - $a" }',
+      '',
+      'if (-not $admin) {',
+      '    Write-Host "Sem privilegios de administrador: os itens que precisam dele serao ignorados." -ForegroundColor Yellow',
+      '}',
+      '',
+      'if ($args -notcontains \'-Force\') {',
+      '    $resposta = Read-Host "Escreve S para continuar"',
+      '    if ($resposta -notmatch \'^(s|sim)$\') { Write-Host "Cancelado. Nada foi apagado." -ForegroundColor Yellow; return }',
+      '}',
+      '',
+      'Write-Host ""'
+    );
+    return linhas;
+  }
+
+  function rodape() {
+    return [
+      '',
+      'Write-Host ""',
+      'Write-Host ("Ficheiros apagados: {0}" -f $script:apagados) -ForegroundColor Green',
+      'Write-Host ("Espaco libertado: {0:N1} MB" -f ($script:liberado / 1MB)) -ForegroundColor Green',
+      'Write-Host "Concluido." -ForegroundColor Cyan',
+      ''
+    ];
+  }
+
+  function gerarScript() {
+    var activas = CATEGORIAS.filter(function (c) { return escrito[c.id]; });
+    var linhas = cabecalho();
+
+    if (!activas.length) {
+      linhas.push('Write-Host "Nenhuma categoria selecionada." -ForegroundColor Yellow');
+      return linhas.join('\r\n');
+    }
+
+    linhas = linhas.concat(confirmacao(activas));
+
+    activas.forEach(function (c) {
+      linhas.push('Write-Host "' + c.nome + '" -ForegroundColor White');
+      linhas = linhas.concat(c.ps);
+      linhas.push('');
+    });
+
+    return linhas.concat(rodape()).join('\r\n');
+  }
+
+  // ---------------------------------------------------------------- interface
+
+  var grelha = document.getElementById('grelha');
+  var pre = document.getElementById('script');
+  var contador = document.getElementById('contador');
+  var resumo = document.getElementById('resumo');
+
+  CATEGORIAS.forEach(function (c) {
+    var label = document.createElement('label');
+    label.className = 'cartao';
+    label.setAttribute('for', 'chk-' + c.id);
+
+    var chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.id = 'chk-' + c.id;
+    chk.checked = c.rec;
+    escrito[c.id] = c.rec;
+
+    var texto = document.createElement('span');
+    texto.className = 'texto';
+
+    var nome = document.createElement('span');
+    nome.className = 'nome';
+    nome.textContent = c.nome;
+
+    var detalhe = document.createElement('span');
+    detalhe.className = 'detalhe';
+    detalhe.textContent = c.detalhe;
+
+    texto.appendChild(nome);
+    texto.appendChild(detalhe);
+
+    if (c.admin) {
+      var etiqueta = document.createElement('span');
+      etiqueta.className = 'etiqueta';
+      etiqueta.textContent = 'administrador';
+      texto.appendChild(etiqueta);
+    }
+
+    label.appendChild(chk);
+    label.appendChild(texto);
+    label.classList.toggle('on', chk.checked);
+    grelha.appendChild(label);
+
+    chk.addEventListener('change', function () {
+      escrito[c.id] = chk.checked;
+      label.classList.toggle('on', chk.checked);
+      atualizar();
+    });
+  });
+
+  function atualizar() {
+    var activas = CATEGORIAS.filter(function (c) { return escrito[c.id]; });
+    contador.textContent = activas.length + ' de ' + CATEGORIAS.length + ' categorias selecionadas';
+    resumo.textContent = activas.length ? '— ' + activas.length + ' categoria(s)' : '— nada selecionado';
+    pre.textContent = gerarScript();
+  }
+
+  function definir(ids) {
+    CATEGORIAS.forEach(function (c) {
+      var marcar = ids === 'tudo' || (ids === 'nada' ? false : c.rec);
+      escrito[c.id] = marcar;
+      var chk = document.getElementById('chk-' + c.id);
+      chk.checked = marcar;
+      chk.closest('.cartao').classList.toggle('on', marcar);
+    });
+    atualizar();
+  }
+
+  document.querySelectorAll('[data-acao]').forEach(function (b) {
+    b.addEventListener('click', function () { definir(b.getAttribute('data-acao')); });
+  });
+
+  document.getElementById('btn-copiar').addEventListener('click', function () {
+    var botao = this;
+    var texto = pre.textContent;
+    var feito = function () {
+      botao.textContent = 'Copiado!';
+      setTimeout(function () { botao.textContent = 'Copiar script'; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(feito, function () { copiaAntiga(texto, feito); });
+    } else {
+      copiaAntiga(texto, feito);
+    }
+  });
+
+  function copiaAntiga(texto, feito) {
+    var area = document.createElement('textarea');
+    area.value = texto;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); feito(); } catch (e) { alert('Não foi possível copiar; seleciona o texto manualmente.'); }
+    document.body.removeChild(area);
+  }
+
+  document.getElementById('btn-baixar').addEventListener('click', function () {
+    var blob = new Blob(['\ufeff', gerarScript()], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'limpar-pc.ps1';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  atualizar();
+})();
+</script>
+</body>
+</html>
